@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dealscan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ground:#14181d; --panel:#1c222a; --panel-2:#222932;
+  --rule:#2c3542; --text:#cdd6e0; --dim:#74828f;
+  --gold:#d9a441; --gold-dim:#8a6a2c;
+  --kill:#b8524e; --bind:#5fa8b8;
+  --row-h:88px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--ground); color:var(--text);
+  font-family:'Archivo',system-ui,sans-serif; font-size:14px;
+  -webkit-font-smoothing:antialiased;
+}
+.num{font-family:'IBM Plex Mono',monospace; font-variant-numeric:tabular-nums}
+
+/* ---- header ---- */
+header{
+  border-bottom:1px solid var(--rule); padding:18px 22px;
+  display:flex; align-items:baseline; gap:26px; flex-wrap:wrap;
+  background:var(--panel);
+}
+h1{
+  font-weight:800; font-size:15px; letter-spacing:.22em;
+  text-transform:uppercase;
+}
+h1 span{color:var(--gold)}
+nav{display:flex; gap:2px; margin-left:auto; flex-wrap:wrap}
+nav a{
+  color:var(--dim); text-decoration:none; padding:6px 12px;
+  font-size:11px; letter-spacing:.1em; text-transform:uppercase;
+  border:1px solid transparent;
+}
+nav a:hover{color:var(--text)}
+nav a.on{color:var(--gold); border-color:var(--rule); background:var(--ground)}
+nav a b{font-family:'IBM Plex Mono',monospace; font-weight:500; opacity:.6}
+
+/* ---- column legend ---- */
+.legend{
+  display:grid; grid-template-columns:96px 1fr 300px 118px;
+  gap:18px; padding:9px 22px; border-bottom:1px solid var(--rule);
+  font-size:10px; letter-spacing:.16em; text-transform:uppercase;
+  color:var(--dim);
+}
+
+/* ---- rows ---- */
+.row{
+  display:grid; grid-template-columns:96px 1fr 300px 118px;
+  gap:18px; align-items:center;
+  padding:14px 22px; border-bottom:1px solid var(--rule);
+}
+.row:hover{background:var(--panel)}
+
+.thumb{
+  width:96px; height:64px; object-fit:cover; background:var(--panel-2);
+  border:1px solid var(--rule);
+}
+.thumb.none{
+  display:flex; align-items:center; justify-content:center;
+  color:var(--dim); font-size:9px; letter-spacing:.1em;
+}
+
+.car a{color:var(--text); text-decoration:none; font-weight:600; font-size:15px}
+.car a:hover{color:var(--gold)}
+.meta{
+  margin-top:5px; color:var(--dim); font-size:11px;
+  display:flex; gap:12px; flex-wrap:wrap; align-items:center;
+}
+.tag{
+  border:1px solid var(--rule); padding:1px 6px; font-size:9px;
+  letter-spacing:.1em; text-transform:uppercase;
+}
+.tag.vin{color:var(--bind); border-color:#31525c}
+.tag.guess{color:var(--gold-dim); border-color:#4a3d21}
+.tag.src{color:var(--dim)}
+
+/* ---- SIGNATURE: the spread bar ----
+   Margin is a width, not a number. The gold band is the money. */
+.spread{position:relative; height:34px}
+.track{
+  position:absolute; top:11px; left:0; right:0; height:12px;
+  background:var(--panel-2); border:1px solid var(--rule);
+}
+.seg-cost{
+  position:absolute; top:12px; left:0; height:10px;
+  background:repeating-linear-gradient(135deg,#2f3946 0 4px,#272f3a 4px 8px);
+}
+.seg-margin{
+  position:absolute; top:12px; height:10px;
+  background:var(--gold);
+}
+.seg-margin.neg{background:var(--kill)}
+.tick{
+  position:absolute; top:4px; width:1px; height:26px; background:var(--dim);
+}
+.tick i{
+  position:absolute; top:-4px; left:4px; font-style:normal;
+  font-size:9px; letter-spacing:.08em; color:var(--dim); white-space:nowrap;
+}
+.scale{
+  position:absolute; bottom:-3px; left:0; right:0;
+  display:flex; justify-content:space-between;
+  font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--dim);
+}
+
+/* ---- verdict ---- */
+.figure{text-align:right}
+.figure .big{
+  font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:19px;
+  color:var(--gold); display:block; line-height:1.1;
+}
+.figure .big.neg{color:var(--kill)}
+.figure .sub{font-size:10px; color:var(--dim); letter-spacing:.08em}
+.acts{display:flex; gap:4px; margin-top:8px; justify-content:flex-end}
+.acts button{
+  background:transparent; border:1px solid var(--rule); color:var(--dim);
+  font-family:'Archivo',sans-serif; font-size:10px; letter-spacing:.1em;
+  text-transform:uppercase; padding:5px 9px; cursor:pointer;
+}
+.acts button:hover{color:var(--text); border-color:var(--dim)}
+.acts button.go:hover{color:var(--gold); border-color:var(--gold-dim)}
+.acts button.no:hover{color:var(--kill); border-color:var(--kill)}
+button:focus-visible, a:focus-visible{outline:2px solid var(--gold); outline-offset:2px}
+
+.empty{padding:80px 22px; color:var(--dim); max-width:520px}
+.empty b{display:block; color:var(--text); font-size:16px; margin-bottom:8px; font-weight:600}
+.empty code{font-family:'IBM Plex Mono',monospace; color:var(--gold); font-size:12px}
+
+@media (max-width:860px){
+  .legend{display:none}
+  .row{grid-template-columns:72px 1fr; gap:12px}
+  .thumb{width:72px; height:52px}
+  .spread{grid-column:1/-1}
+  .figure{grid-column:1/-1; text-align:left}
+  .acts{justify-content:flex-start}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>deal<span>scan</span></h1>
+  <nav>
+    {% for s in ['queued','valued','screened','done','killed'] %}
+    <a href="/?stage={{s}}" class="{{'on' if stage==s else ''}}">
+      {{s}} <b>{{counts.get(s,0)}}</b>
+    </a>
+    {% endfor %}
+  </nav>
+</header>
+
+<div class="legend">
+  <div></div>
+  <div>Vehicle</div>
+  <div>Ask &rarr; all-in &rarr; offer</div>
+  <div>Spread</div>
+</div>
+
+{% if not rows %}
+<div class="empty">
+  <b>Nothing here yet.</b>
+  Run <code>python pipeline.py</code> to pull listings. First time out,
+  log into Marketplace once with <code>python -m core.ingest_facebook --login</code>
+  so the session sticks.
+</div>
+{% endif %}
+
+{% for r in rows %}
+<div class="row">
+
+  {% if r.thumb %}
+    <img class="thumb" src="{{r.thumb}}" alt="{{r.year}} {{r.make}} {{r.model}}" loading="lazy">
+  {% else %}
+    <div class="thumb none">NO PHOTO</div>
+  {% endif %}
+
+  <div class="car">
+    <a href="{{r.url}}" target="_blank" rel="noopener">
+      {{r.year or '????'}} {{r.make or ''}} {{r.model or r.title[:44]}}
+      {% if r.trim %}{{r.trim}}{% endif %}
+    </a>
+    <div class="meta">
+      <span class="num">{{'{:,}'.format(r.mileage) if r.mileage else 'miles unknown'}}</span>
+      <span class="tag src">{{r.source}}</span>
+      {% if r.vin %}
+        <span class="tag vin">vin &middot; {{r.vin_source}}</span>
+      {% else %}
+        <span class="tag guess">no vin</span>
+      {% endif %}
+      {% if r.trim_source in ('vision','unknown',None) %}
+        <span class="tag guess">trim unconfirmed</span>
+      {% endif %}
+      {% if r.binding %}<span class="tag vin">real offer</span>{% endif %}
+      {% if r.location %}<span>{{r.location}}</span>{% endif %}
+    </div>
+  </div>
+
+  <!-- the spread bar -->
+  <div class="spread">
+    <div class="track"></div>
+    <div class="seg-cost" style="width:{{r.bar_cost}}%"></div>
+    {% if r.spread and r.spread > 0 %}
+      <div class="seg-margin" style="left:{{r.bar_cost}}%;width:{{r.bar_offer - r.bar_cost}}%"></div>
+    {% elif r.spread %}
+      <div class="seg-margin neg" style="left:{{r.bar_offer}}%;width:{{r.bar_cost - r.bar_offer}}%"></div>
+    {% endif %}
+    <div class="tick" style="left:{{r.bar_ask}}%"><i>ask</i></div>
+    <div class="scale">
+      <span>${{'{:,}'.format(r.ask or 0)}}</span>
+      <span>${{'{:,}'.format(r.floor_offer or 0)}}</span>
+    </div>
+  </div>
+
+  <div class="figure">
+    <span class="big {{'neg' if (r.spread or 0) < 0 else ''}}">
+      {{'{:+,}'.format(r.spread) if r.spread is not none else '--'}}
+    </span>
+    <span class="sub">{{r.margin_pct}}% on ${{'{:,}'.format(r.total_cost)}}</span>
+    <div class="acts">
+      <form method="post" action="/verdict/{{r.id}}">
+        <input type="hidden" name="stage" value="{{stage}}">
+        <input type="hidden" name="value" value="pursue">
+        <button class="go" type="submit">Call</button>
+      </form>
+      <form method="post" action="/verdict/{{r.id}}">
+        <input type="hidden" name="stage" value="{{stage}}">
+        <input type="hidden" name="value" value="pass">
+        <button class="no" type="submit">Pass</button>
+      </form>
+    </div>
+  </div>
+
+</div>
+{% endfor %}
+
+</body>
+</html>
